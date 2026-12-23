@@ -120,6 +120,7 @@ export const ApiConfigSchema = z.object({
   requestHeaders: z.string().default(''),
   /** SillyTavern custom_prompt_post_processing；DeepSeek 结构化输出推荐 strict */
   customPromptPostProcessing: z.enum(PROMPT_POST_PROCESSING_MODES).default('none'),
+  stream: z.boolean().optional(),
   includeReasoning: z.boolean().default(false),
   reasoningEffort: z.enum(['low', 'medium', 'high']).default('medium'),
   /** 缺省与旧预设均为 OpenAI 兼容，不改变现有请求 */

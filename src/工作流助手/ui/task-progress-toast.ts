@@ -127,8 +127,10 @@ function renderTaskListItem(item: ProgressDisplayItem): string {
   const detail = item.detail
     ? `<span class="acu-pp-progress-hud__detail">(${escapeHtml(item.detail)})</span>`
     : '';
+  const meters = (item.streamMemberIds ?? [item.taskId])
+    .map(id => `<small data-acu-stream="${escapeHtml(id)}"></small>`).join('');
   const className = displayItemClassName(item);
-  return `<li class="${className}"><span class="acu-pp-progress-hud__sym">${sym}</span><span class="acu-pp-progress-hud__name">${name}</span>${detail}</li>`;
+  return `<li class="${className}"><span class="acu-pp-progress-hud__sym">${sym}</span><span class="acu-pp-progress-hud__name">${name}${meters}</span>${detail}</li>`;
 }
 
 function renderStopButton(): string {

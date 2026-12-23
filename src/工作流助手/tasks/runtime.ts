@@ -306,6 +306,10 @@ async function runSingleTask(
     checkRunCancelled(options?.signal);
     const attemptNo = attempt + 1;
     apiAttemptCount = attemptNo;
+    // Never reuse partial text from an earlier attempt after a transport failure.
+    rawResponse = processedResponse = '';
+    reasoningContent = undefined;
+    apiPresetUsed = undefined;
     try {
       silentGenerationDepth++;
       const apiResult = await callTaskApiWithRouteFallback(
@@ -377,6 +381,16 @@ async function runSingleTask(
     }
   }
 
+  // Rejected structured replies stay in the log only, never in the injection source.
+  if (!apiAcceptedAttempt && (structuredMode || !lastFailureWasSoft)) {
+    return {
+      taskId: task.id, taskName: task.name, stage: task.stage, success: false,
+      schedulePassed: true, skipReason: lastError || '没有完整回复',
+      extractedBlock: '', extractedTags: {}, injectOnlyTagNames: [], variableUpdateSource: '',
+      rawResponse, reasoningContent, promptMessages: messages, durationMs: Date.now() - start,
+      apiPresetUsed, apiAttemptCount, apiAttemptFailures,
+    };
+  }
   if (!processedResponse && rawResponse) {
     processedResponse = structuredMode ? '' : rawResponse;
   }

@@ -6,6 +6,7 @@ import {
   omitPromptLogNames,
   type ApiPayloadOverrides,
 } from './api-preset-utils';
+import { streamFromTavern } from './stream';
 import { isTauriTavernHost } from './host-detect';
 import type { ResolvedApi } from './resolve';
 import type { ApiConfig } from '../tasks/schema';
@@ -14,6 +15,7 @@ import { checkRunCancelled, registerGenerationId, RunCancelledError, unregisterG
 type RolePrompt = { role: 'system' | 'user' | 'assistant'; content: string };
 
 export interface ApiCallResult {
+  streamed?: boolean;
   content: string;
   reasoningContent?: string;
 }
@@ -206,6 +208,7 @@ function assertCustomApiConfig(apiConfig: ApiConfig): void {
 async function callViaChatCompletionService(
   messages: RolePrompt[],
   apiConfig: ApiConfig,
+  generationId: string,
   options?: ApiCallOptions,
 ): Promise<ApiCallResult> {
   const parent = window.parent as Window & {
@@ -225,6 +228,7 @@ async function callViaChatCompletionService(
   const body = buildChatCompletionPayload(messages, apiConfig, options?.payloadOverrides);
   const signal = options?.signal ?? null;
   checkRunCancelled(signal ?? undefined);
+  if (body.stream) return streamFromTavern(body, generationId, options?.signal);
   const result = await service.processRequest(body, {}, true, signal);
   checkRunCancelled(signal ?? undefined);
   return extractApiCallResult(result);
@@ -290,13 +294,14 @@ export async function callWithResolvedApi(
       return await raceApiCall({
         timeoutMs,
         parentSignal: signal,
-        run: callSignal => callViaChatCompletionService(apiMessages, apiConfig, { ...options, signal: callSignal }),
+        run: callSignal => callViaChatCompletionService(apiMessages, apiConfig, genId, { ...options, signal: callSignal }),
       });
     } catch (err) {
       if (err instanceof ApiCallTimeoutError) throw err;
       if (isAbortLikeError(err) || signal?.aborted) {
         throw new RunCancelledError();
       }
+      if (apiConfig.stream && apiConfig.customApiFormat === 'openai_compat' && !isTauriTavernHost()) throw err;
       if (shouldDisallowGenerateRawFallback(apiConfig, options)) {
         const detail = err instanceof Error ? err.message : String(err);
         const formatBlocksRaw = apiFormatDisallowsGenerateRawFallback(

@@ -19,6 +19,7 @@ export interface ApiPresetDraft {
   excludeBodyParams: string;
   requestHeaders: string;
   customPromptPostProcessing: PromptPostProcessing;
+  stream: boolean;
   includeReasoning: boolean;
   reasoningEffort: 'low' | 'medium' | 'high';
   customApiFormat: CustomApiFormat;
@@ -40,6 +41,7 @@ export function createEmptyApiPresetDraft(): ApiPresetDraft {
     excludeBodyParams: '',
     requestHeaders: '',
     customPromptPostProcessing: 'none',
+    stream: false,
     includeReasoning: false,
     reasoningEffort: 'medium',
     customApiFormat: 'openai_compat',
@@ -59,6 +61,7 @@ export function apiPresetDraftFromPreset(preset: ApiPreset): ApiPresetDraft {
     excludeBodyParams: cfg.excludeBodyParams || '',
     requestHeaders: cfg.requestHeaders || '',
     customPromptPostProcessing: cfg.customPromptPostProcessing ?? 'none',
+    stream: cfg.stream ?? false,
     includeReasoning: cfg.includeReasoning ?? false,
     reasoningEffort: cfg.reasoningEffort ?? 'medium',
     customApiFormat: normalizeCustomApiFormat(cfg.customApiFormat),
@@ -79,6 +82,7 @@ export function apiPresetFromDraft(draft: ApiPresetDraft): ApiPreset {
       excludeBodyParams: draft.excludeBodyParams || '',
       requestHeaders: draft.requestHeaders || '',
       customPromptPostProcessing: draft.customPromptPostProcessing ?? 'none',
+      stream: draft.stream ?? false,
       includeReasoning: draft.includeReasoning ?? false,
       reasoningEffort: draft.reasoningEffort ?? 'medium',
       customApiFormat: normalizeCustomApiFormat(draft.customApiFormat),
@@ -216,7 +220,7 @@ export function buildChatCompletionPayload(
     max_tokens: apiConfig.max_tokens ?? 60000,
     temperature: apiConfig.temperature ?? 1,
     top_p: 0.95,
-    stream: false,
+    stream: apiConfig.stream === true && format === 'openai_compat' && !tauriTavern,
     chat_completion_source: chatCompletionSource,
     ...(tauriTavern ? { custom_api_format: format } : {}),
     include_reasoning: apiConfig.includeReasoning ?? false,

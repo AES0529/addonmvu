@@ -233,6 +233,12 @@ function buildProgressHudCss(tokens: ThemeTokens): string {
       overflow: hidden;
       transition: opacity 0.25s ease, max-width 0.25s ease, margin 0.25s ease, padding 0.25s ease;
     }
+    #acu-pp-progress-hud [data-acu-stream]:not(:empty) {
+      display: block;
+      font-size: 11px;
+      white-space: normal;
+      font-variant-numeric: tabular-nums;
+    }
     #acu-pp-progress-hud .acu-pp-progress-hud__sym {
       flex-shrink: 0;
     }

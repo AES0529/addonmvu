@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isTauriTavernHost } from '../api/host-detect';
 import { computed, ref, watch } from 'vue';
 import { hasCustomRequestFields } from '../api/api-preset-utils';
 import {
@@ -211,6 +212,10 @@ const showBodyExtrasWarning = computed(() =>
               {{ PROMPT_POST_PROCESSING_LABELS[mode] }}
             </option>
           </select>
+        </div>
+        <div v-if="activeDraft.customApiFormat === 'openai_compat' && !isTauriTavernHost()" class="acu-deepseek-actions">
+          <AcuToggle v-model="activeDraft.stream" label="流式接收" label-position="before" />
+          <span class="acu-notes acu-notes--sm">所有使用此预设的任务都将流式接收。收到完整回复后才处理变量。请勿在附加参数中覆盖 stream。</span>
         </div>
         <div class="acu-deepseek-actions">
           <button

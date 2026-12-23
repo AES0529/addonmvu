@@ -599,6 +599,7 @@ export function buildStageProgressDisplayItems(
       }
       items.push({
         taskId: groupId,
+        streamMemberIds: members.map(m => m.id),
         taskName: getReplicaFamilyBaseName(task, allTasks),
         status,
         detail,

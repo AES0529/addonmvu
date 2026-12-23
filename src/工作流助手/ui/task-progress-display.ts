@@ -2,6 +2,7 @@ export type TaskProgressStatus = 'pending' | 'running' | 'done' | 'skipped' | 'f
 
 export interface TaskProgressItem {
   taskId: string;
+  streamMemberIds?: string[];
   taskName: string;
   status: TaskProgressStatus;
   detail?: string;

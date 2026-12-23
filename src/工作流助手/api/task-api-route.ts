@@ -1,3 +1,4 @@
+import { validateStreamedVariables } from './stream';
 import { callWithResolvedApi } from './call';
 import { resolveApiPresetFull } from './resolve';
 import type { TaskApiRouteConcurrencyPool } from './route-concurrency-pool';
@@ -52,7 +53,7 @@ async function callSinglePresetRoute(
     timeoutMs: options?.timeoutMs,
   });
   return {
-    content: apiResult.content,
+    content: structuredMode && apiResult.streamed ? validateStreamedVariables(apiResult.content) : apiResult.content,
     reasoningContent: apiResult.reasoningContent,
     usedPresetName: presetName,
   };
